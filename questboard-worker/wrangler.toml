@@ -1,0 +1,25 @@
+name = "questboard"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# HTML e o JS do navegador são embutidos no Worker como texto
+[[rules]]
+type = "Text"
+globs = ["**/*.html", "**/*.client.js"]
+fallthrough = true
+
+[vars]
+BOARD_ID = "18441359548"
+DONE_LABEL = "Realizado"
+# Site key PÚBLICA do Turnstile (a secreta vai em `wrangler secret put TURNSTILE_SECRET`)
+TURNSTILE_SITEKEY = "COLE_AQUI_A_SITE_KEY"
+
+# Para usar tarefas.onioncrm.com.br (exige o domínio no Cloudflare), descomente:
+# routes = [{ pattern = "tarefas.onioncrm.com.br", custom_domain = true }]
+
+# Segredos (NUNCA coloque aqui; configure com `npx wrangler secret put NOME`):
+#   MONDAY_TOKEN      token da API do Monday
+#   APP_PASSWORD      senha de acesso ao app (use uma frase longa)
+#   SESSION_SECRET    texto aleatório longo para assinar a sessão
+#   TURNSTILE_SECRET  chave secreta do Turnstile

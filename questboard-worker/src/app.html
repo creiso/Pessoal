@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Quest Board · Tarefas</title>
+<style>
+:root{
+  --bg:#0e1016;--panel:#171a23;--panel2:#1f2330;--line:#2b3040;--txt:#e9ecf3;--mut:#8a91a5;
+  --acc:#7c5cff;--acc2:#21d4a1;--warn:#ffb020;--bad:#ff4d6d;--gold:#ffd34d;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.55rem .9rem;background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.ok{background:var(--acc2);border-color:var(--acc2);color:#062a1f;font-weight:700}
+button.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
+button.sm{padding:.3rem .6rem;font-size:.82rem}
+input,select{font:inherit;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+.wrap{max-width:1100px;margin:0 auto;padding:1rem}
+header{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:1rem 0}
+.logo{font-weight:700;font-size:1.3rem;letter-spacing:-.02em}
+.logo span{color:var(--acc)}
+.player{margin-left:auto;display:flex;gap:1rem;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.6rem 1rem}
+.lvl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:conic-gradient(var(--acc) var(--p,0%),var(--line) 0);position:relative}
+.lvl::after{content:attr(data-l);position:absolute;inset:4px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.stat{font-size:.78rem;color:var(--mut)} .stat b{display:block;color:var(--txt);font-size:1rem}
+nav{display:flex;gap:.4rem;margin:.5rem 0 1rem;flex-wrap:wrap}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:1rem}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.player{margin-left:0}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.card h3{margin:0 0 .8rem;font-size:1rem;display:flex;align-items:center;gap:.5rem}
+.card h3 small{color:var(--mut);font-weight:400;margin-left:auto}
+.task{display:flex;align-items:center;gap:.7rem;padding:.65rem .7rem;border-radius:12px;background:var(--panel2);margin-bottom:.45rem;border:1px solid transparent}
+.task:hover{border-color:var(--line)}
+.task.done{opacity:.5}.task.done .tn{text-decoration:line-through}
+.task .tn{font-weight:500}
+.task .meta{font-size:.75rem;color:var(--mut);display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.15rem}
+.task .acts{margin-left:auto;display:flex;gap:.3rem;flex-shrink:0}
+.pill{font-size:.7rem;padding:.1rem .45rem;border-radius:99px;background:var(--line);color:var(--txt)}
+.p-Alta{background:#4a1a26;color:#ff8da1}.p-Média{background:#16324a;color:#7cc4ff}.p-Baixa{background:#2a2f3a;color:#aab4c4}
+.p-extra{background:#3d3210;color:var(--gold)}
+.filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
+.filters button.on{border-color:var(--acc);color:var(--acc)}
+.quest{text-align:center}
+.quest .qname{font-size:1.15rem;font-weight:700;margin:.3rem 0}
+.timer{font-size:3.2rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:.4rem 0}
+.timer.over{color:var(--bad)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:.5rem 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.bar.over i{background:var(--bad)}
+.empty{color:var(--mut);font-size:.9rem;text-align:center;padding:1rem}
+.sched{display:flex;justify-content:space-between;align-items:center;padding:.5rem .6rem;background:var(--panel2);border-radius:10px;margin-bottom:.4rem;font-size:.9rem}
+.sched .cd{font-variant-numeric:tabular-nums;color:var(--warn);font-weight:700}
+.sched.ready .cd{color:var(--acc2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem}
+.kpi b{font-size:1.6rem;display:block}.kpi span{color:var(--mut);font-size:.8rem}
+.days{display:flex;gap:.5rem;align-items:flex-end;height:140px;padding-top:1rem}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;height:100%;justify-content:flex-end}
+.day .col{width:100%;max-width:46px;border-radius:8px 8px 0 0;background:var(--acc);min-height:3px;position:relative}
+.day .col.ex{background:var(--gold)}
+.day .stack{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;flex:1;justify-content:flex-start}
+.day small{color:var(--mut);font-size:.75rem}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:860px){.cols3{grid-template-columns:1fr}}
+.li{font-size:.88rem;padding:.4rem 0;border-bottom:1px solid var(--line);display:flex;gap:.5rem}
+.li:last-child{border:0}.li em{margin-left:auto;color:var(--mut);font-style:normal;font-size:.78rem;white-space:nowrap}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:50;padding:1rem}
+.modal.on{display:grid}
+.modal .card{width:min(440px,100%)}
+.row{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.8rem}
+.row label{font-size:.8rem;color:var(--mut)}
+.row-inline{display:flex;gap:.5rem;flex-wrap:wrap}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:.4rem;z-index:60;align-items:center}
+.toast div{background:var(--panel2);border:1px solid var(--acc);padding:.6rem 1rem;border-radius:12px;animation:pop .3s ease;font-weight:500}
+@keyframes pop{from{transform:translateY(20px);opacity:0}}
+.confetti{position:fixed;width:9px;height:14px;top:-20px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:.15rem .55rem;font-size:.75rem;margin:.15rem}
+.muted{color:var(--mut);font-size:.85rem}
+.hide{display:none!important}
+.weeknav{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}
+.weeknav b{font-size:1.05rem}
+.status-sync{font-size:.75rem;color:var(--mut)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">⚔️ Quest<span>Board</span></div>
+    <span class="status-sync" id="syncInfo"></span>
+    <div class="player">
+      <div class="lvl" id="lvlRing" data-l="1"></div>
+      <div class="stat">XP<b id="xpTxt">0</b></div>
+      <div class="stat">Sequência<b id="streakTxt">0 🔥</b></div>
+      <div class="stat">Hoje<b id="todayTxt">0</b></div>
+    </div>
+  </header>
+
+  <nav>
+    <button data-tab="quests" class="on">🎯 Missões</button>
+    <button data-tab="report">📊 Resultado semanal</button>
+    <button data-tab="config">⚙️ Configurar</button>
+    <button id="syncBtn">🔄 Sincronizar Monday</button>
+  </nav>
+
+  <!-- MISSÕES -->
+  <section id="tab-quests">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>📋 Tarefas do Monday <small id="boardName"></small></h3>
+          <div class="filters" id="dayFilters"></div>
+          <div id="taskList"></div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <h3>⭐ Tarefas extras <small>fora da planilha</small></h3>
+          <form id="extraForm" class="row-inline" style="margin-bottom:.8rem">
+            <input id="extraName" placeholder="O que surgiu? Ex: Ajudar Amanda no e-mail" style="flex:1;min-width:200px" required>
+            <input id="extraMin" type="number" min="5" step="5" value="30" style="width:80px" title="minutos">
+            <button class="pri">+ Extra</button>
+          </form>
+          <div id="extraList"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card quest" id="questCard"></div>
+        <div class="card" style="margin-top:1rem">
+          <h3>⏰ Agendadas</h3>
+          <div id="schedList"></div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <h3>🏅 Como pontuar</h3>
+          <div class="muted" style="line-height:1.6">
+            Prioridade Alta <b>50 XP</b> · Média <b>30</b> · Baixa <b>20</b> · Extra <b>25</b><br>
+            ⏱️ Começou no horário (±5 min): <b>+20 XP</b><br>
+            🎯 Terminou dentro do tempo: <b>+30%</b><br>
+            🐢 Estourou o tempo: <b>−20%</b><br>
+            🔥 Combo: cada missão seguida no dia soma <b>+10%</b> (máx. +50%)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section id="tab-report" class="hide">
+    <div class="weeknav">
+      <button class="sm" id="wkPrev">◀</button>
+      <b id="wkLabel"></b>
+      <button class="sm" id="wkNext">▶</button>
+      <button class="sm" id="wkCopy" style="margin-left:auto">📋 Copiar resumo</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" style="margin-bottom:1rem">
+      <h3>📅 Missões concluídas por dia <small><span class="pill">Monday</span> <span class="pill p-extra">Extra</span></small></h3>
+      <div class="days" id="dayChart"></div>
+    </div>
+    <div class="cols3">
+      <div class="card"><h3>✅ O que fiz</h3><div id="rDone"></div></div>
+      <div class="card"><h3>⏳ O que falta</h3><div id="rPending"></div></div>
+      <div class="card"><h3>⭐ Extras</h3><div id="rExtra"></div></div>
+    </div>
+    <div class="card" style="margin-top:1rem"><h3>🏆 Conquistas da semana</h3><div id="rBadges"></div></div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="tab-config" class="hide">
+    <div class="card" style="max-width:560px">
+      <h3>⚙️ Preferências</h3>
+      <div class="row">
+        <label><input type="checkbox" id="cfgWrite"> Ao concluir, marcar Status como "Realizado" no Monday</label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="cfgHideFinal" checked> Ignorar o grupo "FINALIZADOS"</label>
+      </div>
+      <div class="row-inline"><button class="pri" id="cfgSave">Salvar</button></div>
+      <p class="muted">🔒 A conexão com o Monday é feita pelo servidor. O token não fica neste navegador.</p>
+      <hr style="border-color:var(--line);margin:1rem 0">
+      <h3>💾 Dados</h3>
+      <div class="row-inline">
+        <button id="expBtn">Exportar backup</button>
+        <label class="muted" style="display:flex;align-items:center"><input type="file" id="impFile" accept=".json" style="width:200px"></label>
+        <button class="bad" id="resetBtn">Zerar progresso</button>
+      </div>
+      <hr style="border-color:var(--line);margin:1rem 0">
+      <form method="POST" action="/logout"><button class="bad">🚪 Sair</button></form>
+    </div>
+  </section>
+</div>
+
+<!-- Modal agendar -->
+<div class="modal" id="planModal">
+  <div class="card">
+    <h3>🗓️ Planejar missão</h3>
+    <p id="planName" style="margin-top:0;font-weight:700"></p>
+    <div class="row"><label>Começar às</label><input type="datetime-local" id="planStart"></div>
+    <div class="row"><label>Duração (minutos)</label><input type="number" id="planMin" min="5" step="5"></div>
+    <div class="row-inline">
+      <button class="pri" id="planSave">Agendar</button>
+      <button class="ok" id="planNow">Começar agora</button>
+      <button id="planCancel" style="margin-left:auto">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
